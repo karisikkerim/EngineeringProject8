@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartParkSarajevo - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome Free 6 -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <style>
+        table {
+            width: 90%;
+            margin: 50px auto;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        td.subscriber-yes {
+            background-color: #2ecc71;
+            color: white;
+        }
+        td.subscriber-no {
+            background-color: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+<body class="dashboard">
+
+
+<header>
+    <div class="header-container">
+
+    <!-- Left: SmartPark text + logo -->
+    <div class="header-left">
+        <div class="logo-text">SmartParkSarajevo</div>
+        <img src="images/logo123.png" alt="Logo" class="logo-img">
+    </div>
+
+    <!-- Centered navigation -->
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="subscribers.html">Subscribers</a>
+        <a href="reports.html">Reports</a>
+        <a href="payments.html">Payments</a>
+        <a href="occupied.html">Occupied Slots</a>
+        <a href="solar.html">Solar Stats</a>
+    </nav>
+
+</div>
+
+<!-- Phone number outside header-container -->
+    <div class="header-right">Contact us: +387 61 234 567</div>
+</header>
+
+
+
+<div class="page-wrapper">
+    <div class="side left"></div>
+
+    <div class="main-content">
+
+        <div class="hero-container">
+            <div class="hero-side left"></div>
+
+            <div class="hero">
+                <div class="hero-text">Dashboard Overview - SmartParkSarajevo™ 2026</div>
+            </div>
+
+            <div class="hero-side right"></div>
+        </div>
+
+        <section>
+            <h2>Current Cars in the Lot</h2>
+            <table id="carsTable">
+                <thead>
+                    <tr>
+                        <th>Plate</th>
+                        <th>Subscriber?</th>
+                        <th>Time on Lot (minutes)</th>
+                        <th>Payment Method</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+
+            <button class="back-home" onclick="window.location.href='index.html'">Back to Home</button>
+        </section>
+
+    </div>
+    <div class="side right"></div>
+</div>
+
+<footer>
+    <!-- Social Media Left -->
+    <div class="footer-left">
+        <a href="https://www.instagram.com" target="_blank">
+            <i class="fab fa-instagram"></i><span class="social-text">Instagram: @SmartParkSa</span>
+        </a>
+        <a href="https://www.facebook.com" target="_blank">
+            <i class="fab fa-facebook-f"></i><span class="social-text">Facebook: @SmartParkSa</span>
+        </a>
+    </div>
+
+    <!-- Center Navigation Arrows -->
+    <div class="footer-center">
+        <button id="prevPage">&#8592;</button>
+        <button onclick="window.location.href='index.html'">&#8962;</button>
+        <button id="nextPage">&#8594;</button>
+    </div>
+
+    <!-- Footer Right -->
+    <div class="footer-right">
+        <span>SmartParkSarajevo &copy; 2026</span>
+    </div>
+</footer>
+
+
+
+<script>
+    const carsTable = document.getElementById("carsTable").getElementsByTagName('tbody')[0];
+
+    function loadCars() {
+        carsTable.innerHTML = '';
+
+        const parkingSlots = JSON.parse(localStorage.getItem('parkingSlots')) || [];
+
+        parkingSlots.forEach(slot => {
+            if(slot.occupied){
+                const row = carsTable.insertRow();
+
+                const plate = slot.plate || "N/A";
+                const isSubscriber = slot.subscriber === "true" ? "Yes" : "No";
+                const entryTime = Number(slot.entryTime) || 0;
+                const timeOnLot = slot.subscriber === "false" 
+                    ? Math.floor((Date.now() - entryTime)/1000/60)
+                    : "-";
+                const paymentMethod = slot.subscriber === "true" ? "Subscriber" : slot.paymentMethod || "N/A";
+
+                const plateCell = row.insertCell(0);
+                plateCell.innerText = plate;
+
+                const isSubCell = row.insertCell(1);
+                isSubCell.innerText = isSubscriber;
+                isSubCell.className = isSubscriber === "Yes" ? "subscriber-yes" : "subscriber-no";
+
+                row.insertCell(2).innerText = timeOnLot;
+                row.insertCell(3).innerText = paymentMethod;
+            }
+        });
+    }
+
+    loadCars();
+    setInterval(loadCars, 1000);
+
+    // Footer + Header navigation
+    const pages = [
+        "index.html","dashboard.html","subscribers.html",
+        "reports.html","payments.html","occupied.html","solar.html"
+    ];
+
+    // Highlight active link in header
+    function updateActiveLink() {
+        const navLinks = document.querySelectorAll('header nav a');
+        const currentPage = window.location.pathname.split("/").pop();
+        navLinks.forEach(link => {
+            if(link.getAttribute('href') === currentPage){
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+    updateActiveLink(); // call on page load
+
+    let currentIndex = pages.indexOf(window.location.pathname.split("/").pop());
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.addEventListener('keydown', e => {
+        if(e.key === "ArrowRight"){
+            currentIndex = (currentIndex + 1) % pages.length;
+            window.location.href = pages[currentIndex];
+        } else if(e.key === "ArrowLeft"){
+            currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+            window.location.href = pages[currentIndex];
+        }
+    });
+</script>
+
+
+</body>
+</html>
+
+

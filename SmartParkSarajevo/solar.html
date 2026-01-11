@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartParkSarajevo - Solar Stats</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome Free 6 -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <style>
+        .solar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 150px);
+            grid-gap: 30px;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .solar-slot {
+            width: 150px;
+            height: 150px;
+            background-color: #f1c40f;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            cursor: default;
+            transition: 0.3s;
+        }
+
+        .solar-slot.occupied {
+            background-color: #e67e22;
+        }
+
+        h2, h3 {
+            text-align: center;
+        }
+
+        .stats {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 18px;
+        }
+
+        .back-home {
+            display: block;
+            margin: 30px auto;
+        }
+    </style>
+</head>
+<body class="dashboard">
+
+
+<header>
+    <div class="header-container">
+
+    <!-- Left: SmartPark text + logo -->
+    <div class="header-left">
+        <div class="logo-text">SmartParkSarajevo</div>
+        <img src="images/logo123.png" alt="Logo" class="logo-img">
+    </div>
+
+    <!-- Centered navigation -->
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="subscribers.html">Subscribers</a>
+        <a href="reports.html">Reports</a>
+        <a href="payments.html">Payments</a>
+        <a href="occupied.html">Occupied Slots</a>
+        <a href="solar.html">Solar Stats</a>
+    </nav>
+
+</div>
+
+<!-- Phone number outside header-container -->
+    <div class="header-right">Contact us: +387 61 234 567</div>
+</header>
+
+
+<div class="page-wrapper">
+    <div class="side left"></div>
+
+    <div class="main-content">
+
+        <!-- HERO SECTION ADDED -->
+        <div class="hero-container">
+            <div class="hero-side left"></div>
+
+            <div class="hero">
+                <div class="hero-text">Solar Parking Stats - SmartParkSarajevo™ 2026</div>
+            </div>
+
+            <div class="hero-side right"></div>
+        </div>
+
+        <section>
+            <h2>Solar Parking Spots</h2>
+            <div class="solar-grid" id="solarGrid">
+                <div class="solar-slot" data-slot="19">Slot 19</div>
+                <div class="solar-slot" data-slot="20">Slot 20</div>
+            </div>
+
+            <div class="stats" id="solarStats">
+                <p>Total Solar Energy Delivered: <span id="totalEnergy">0</span> kWh</p>
+                <p>Currently Occupied Solar Spots: <span id="occupiedSolar">0</span></p>
+                <p>Total Cars Charged on Solar: <span id="totalCars">0</span></p>
+            </div>
+
+            <button class="back-home" onclick="window.location.href='index.html'">Back to Home</button>
+        </section>
+
+    </div>
+    <div class="side right"></div>
+</div>
+
+<footer>
+    <!-- Social Media Left -->
+    <div class="footer-left">
+        <a href="https://www.instagram.com" target="_blank">
+            <i class="fab fa-instagram"></i><span class="social-text">Instagram: @SmartParkSa</span>
+        </a>
+        <a href="https://www.facebook.com" target="_blank">
+            <i class="fab fa-facebook-f"></i><span class="social-text">Facebook: @SmartParkSa</span>
+        </a>
+    </div>
+
+    <!-- Center Navigation Arrows -->
+    <div class="footer-center">
+        <button id="prevPage">&#8592;</button>
+        <button onclick="window.location.href='index.html'">&#8962;</button>
+        <button id="nextPage">&#8594;</button>
+    </div>
+
+    <!-- Footer Right -->
+    <div class="footer-right">
+        <span>SmartParkSarajevo &copy; 2026</span>
+    </div>
+</footer>
+
+
+<script>
+    const solarSlots = document.querySelectorAll('.solar-slot');
+    const totalEnergySpan = document.getElementById('totalEnergy');
+    const occupiedSolarSpan = document.getElementById('occupiedSolar');
+    const totalCarsSpan = document.getElementById('totalCars');
+
+    if(!localStorage.getItem('solarStats')){
+        localStorage.setItem('solarStats', JSON.stringify({
+            totalEnergy: 0,
+            totalCars: 0
+        }));
+    }
+
+    function loadSolarSlots(){
+        const occupiedSlots = JSON.parse(localStorage.getItem('occupiedSlots') || '{}');
+        solarSlots.forEach(slot=>{
+            const slotNum = Number(slot.dataset.slot);
+            const slotData = occupiedSlots[slotNum];
+            if(slotData && slotData.occupied && slotData.isSolar){
+                slot.classList.add('occupied');
+                slot.dataset.plate = slotData.plate || '';
+                slot.dataset.startTime = slotData.entryTime;
+            } else {
+                slot.classList.remove('occupied');
+                slot.dataset.plate = '';
+                slot.dataset.startTime = 0;
+            }
+        });
+    }
+
+    function updateSolarStats(){
+        const stats = JSON.parse(localStorage.getItem('solarStats') || '{}');
+        const occupiedSlots = JSON.parse(localStorage.getItem('occupiedSlots') || '{}');
+        let occupiedCount = 0;
+        const now = Date.now();
+
+        solarSlots.forEach(slot=>{
+            const slotNum = Number(slot.dataset.slot);
+            const slotData = occupiedSlots[slotNum];
+            if(slot.classList.contains('occupied') && slotData){
+                occupiedCount++;
+                if(slot.dataset.startTime>0){
+                    const minutes = (now - Number(slot.dataset.startTime))/60000;
+                    stats.totalEnergy += minutes * 0.08;
+                    slot.dataset.startTime = now;
+                    slotData.entryTime = now;
+                }
+            }
+        });
+
+        localStorage.setItem('occupiedSlots', JSON.stringify(occupiedSlots));
+        localStorage.setItem('solarStats', JSON.stringify(stats));
+
+        totalEnergySpan.innerText = stats.totalEnergy.toFixed(2);
+        occupiedSolarSpan.innerText = occupiedCount;
+
+        let totalCars = 0;
+        for(let i=19;i<=20;i++){
+            if(occupiedSlots[i] && occupiedSlots[i].occupied){
+                totalCars++;
+            }
+        }
+        stats.totalCars = totalCars;
+        totalCarsSpan.innerText = stats.totalCars;
+    }
+
+    function refreshSolar(){
+        loadSolarSlots();
+        updateSolarStats();
+    }
+
+    refreshSolar();
+    setInterval(refreshSolar, 5000);
+
+</script>
+
+<!-- ⚡ HEADER HIGHLIGHT FEATURE ADDED ⚡ -->
+<script>
+    const pages = ["index.html","dashboard.html","subscribers.html","reports.html","payments.html","occupied.html","solar.html"];
+    let currentIndex = pages.indexOf(window.location.pathname.split("/").pop());
+
+    function updateActiveLink() {
+        const navLinks = document.querySelectorAll('header nav a');
+        const currentPage = window.location.pathname.split("/").pop();
+        navLinks.forEach(link => {
+            if(link.getAttribute('href') === currentPage){
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+
+    updateActiveLink(); // highlight current page on load
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.addEventListener('keydown', e => {
+        if(e.key === "ArrowRight"){
+            currentIndex = (currentIndex + 1) % pages.length;
+            window.location.href = pages[currentIndex];
+        } else if(e.key === "ArrowLeft"){
+            currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+            window.location.href = pages[currentIndex];
+        }
+    });
+</script>
+
+</body>
+</html>

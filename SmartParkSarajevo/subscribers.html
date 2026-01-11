@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartParkSarajevo - Subscribers</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome Free 6 -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <style>
+        table {
+            width: 90%;
+            margin: 50px auto;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        td.paid-yes {
+            background-color: #2ecc71;
+            color: white;
+        }
+        td.paid-no {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .sub-buttons {
+            margin: 20px auto;
+            text-align: center;
+        }
+        .sub-buttons button {
+            padding: 10px 20px;
+            margin: 0 5px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .sub-buttons button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body class="dashboard">
+
+
+<header>
+    <div class="header-container">
+
+    <!-- Left: SmartPark text + logo -->
+    <div class="header-left">
+        <div class="logo-text">SmartParkSarajevo</div>
+        <img src="images/logo123.png" alt="Logo" class="logo-img">
+    </div>
+
+    <!-- Centered navigation -->
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="subscribers.html">Subscribers</a>
+        <a href="reports.html">Reports</a>
+        <a href="payments.html">Payments</a>
+        <a href="occupied.html">Occupied Slots</a>
+        <a href="solar.html">Solar Stats</a>
+    </nav>
+
+</div>
+
+<!-- Phone number outside header-container -->
+    <div class="header-right">Contact us: +387 61 234 567</div>
+</header>
+
+
+
+<div class="page-wrapper">
+    <div class="side left"></div>
+
+    <div class="main-content">
+
+        <div class="hero-container">
+            <div class="hero-side left"></div>
+
+            <div class="hero">
+                <div class="hero-text">Subscriber Management - SmartParkSarajevo™ 2026</div>
+            </div>
+
+            <div class="hero-side right"></div>
+        </div>
+
+        <section>
+            <h2>Subscriber List</h2>
+
+            <table id="subTable">
+                <thead>
+                    <tr>
+                        <th>Car Name</th>
+                        <th>Plate</th>
+                        <th>Subscription Valid Until</th>
+                        <th>Paid?</th>
+                        <th>Payment Method</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <div class="sub-buttons">
+                <button id="addSub">Add Subscriber</button>
+                <button onclick="window.location.href='index.html'">Back to Home</button>
+            </div>
+        </section>
+
+    </div>
+    <div class="side right"></div>
+</div>
+
+<footer>
+    <!-- Social Media Left -->
+    <div class="footer-left">
+        <a href="https://www.instagram.com" target="_blank">
+            <i class="fab fa-instagram"></i><span class="social-text">Instagram: @SmartParkSa</span>
+        </a>
+        <a href="https://www.facebook.com" target="_blank">
+            <i class="fab fa-facebook-f"></i><span class="social-text">Facebook: @SmartParkSa</span>
+        </a>
+    </div>
+
+    <!-- Center Navigation Arrows -->
+    <div class="footer-center">
+        <button id="prevPage">&#8592;</button>
+        <button onclick="window.location.href='index.html'">&#8962;</button>
+        <button id="nextPage">&#8594;</button>
+    </div>
+
+    <!-- Footer Right -->
+    <div class="footer-right">
+        <span>SmartParkSarajevo &copy; 2026</span>
+    </div>
+</footer>
+
+
+<script>
+    const subTable = document.getElementById("subTable").getElementsByTagName('tbody')[0];
+    const addSub = document.getElementById("addSub");
+
+    function loadSubscribers() {
+        const saved = JSON.parse(localStorage.getItem('subscribers')) || [];
+        saved.forEach(sub => {
+            addSubscriberRow(sub.carName, sub.plate, sub.validity, sub.paid, sub.paymentMethod);
+        });
+    }
+
+    function saveSubscribers() {
+        const data = Array.from(subTable.rows).map(row => ({
+            carName: row.cells[0].innerText,
+            plate: row.cells[1].innerText,
+            validity: row.cells[2].innerText,
+            paid: row.cells[3].innerText === "Yes",
+            paymentMethod: row.cells[4].innerText
+        }));
+        localStorage.setItem('subscribers', JSON.stringify(data));
+    }
+
+    function addSubscriberRow(carName, plate, validity, paid, paymentMethod){
+        const row = subTable.insertRow();
+        row.insertCell(0).innerText = carName;
+        row.insertCell(1).innerText = plate;
+        row.insertCell(2).innerText = validity;
+        row.insertCell(3).innerText = paid ? "Yes" : "No";
+        row.cells[3].className = paid ? "paid-yes" : "paid-no";
+        row.insertCell(4).innerText = paymentMethod;
+        const actionsCell = row.insertCell(5);
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.innerText = "Cancel Subscription";
+        cancelBtn.onclick = () => {
+            if(confirm("Are you sure you want to cancel this subscription?")){
+                row.remove();
+                saveSubscribers();
+            }
+        };
+        actionsCell.appendChild(cancelBtn);
+
+        saveSubscribers();
+    }
+
+    addSub.addEventListener('click', () => {
+        const carName = prompt("Enter car name:");
+        const plate = prompt("Enter plate number:");
+        const subscriptionTime = prompt("Enter subscription validity in days:");
+        const balance = prompt("Enter payment (at least 40 KM required):");
+
+        if(parseFloat(balance) < 40){
+            alert("Insufficient funds for subscription!");
+            return;
+        }
+
+        const paymentMethod = prompt("Choose payment method:\n1 = Card\n2 = SMS\n3 = Cash");
+        let methodName;
+        if(paymentMethod === "1") methodName = "Card";
+        else if(paymentMethod === "2") methodName = "SMS";
+        else if(paymentMethod === "3") methodName = "Cash";
+        else { alert("Invalid payment method!"); return; }
+
+        addSubscriberRow(carName, plate, subscriptionTime + " days", true, methodName);
+    });
+
+    loadSubscribers();
+
+    // Footer + Header navigation
+    const pages = [
+        "index.html","dashboard.html","subscribers.html",
+        "reports.html","payments.html","occupied.html","solar.html"
+    ];
+
+    // Highlight active link in header
+    function updateActiveLink() {
+        const navLinks = document.querySelectorAll('header nav a');
+        const currentPage = window.location.pathname.split("/").pop();
+        navLinks.forEach(link => {
+            if(link.getAttribute('href') === currentPage){
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+    updateActiveLink(); // call on page load
+
+    let currentIndex = pages.indexOf(window.location.pathname.split("/").pop());
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+    currentIndex = (currentIndex + 1) % pages.length;
+    window.location.href = pages[currentIndex];
+    });
+
+
+    document.addEventListener('keydown', e => {
+        if(e.key === "ArrowRight"){
+            currentIndex = (currentIndex + 1) % pages.length;
+            window.location.href = pages[currentIndex];
+        } else if(e.key === "ArrowLeft"){
+            currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+            window.location.href = pages[currentIndex];
+        }
+    });
+</script>
+
+
+
+</body>
+</html>

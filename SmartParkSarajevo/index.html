@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartParkSarajevo - Home</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome Free 6 -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* Main content */
+        .main-content {
+            padding: 100px 30px 140px 30px; /* space for header/footer */
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+        }
+
+        /* Hero section with <img> */
+        .hero {
+            position: relative;
+            height: 50vh;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero img.hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .hero-text {
+            position: relative;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+            z-index: 1;
+            padding: 0 20px;
+        }
+
+        /* Reasons section */
+        .reasons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            justify-items: center;
+        }
+
+        .reason-box {
+            background-color: #f1f1f1;
+            padding: 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .reason-box:hover {
+            transform: scale(1.05);
+            background-color: #d6eaf8;
+        }
+
+        /* Header right contact (kept – header is consistent already) */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .header-right span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .header-right .phone-icon {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body class="home">
+
+
+<header>
+    <div class="header-container">
+        <!-- Left: logo + text -->
+        <div class="header-left">
+            <div class="logo-text">SmartParkSarajevo</div>
+            <img src="images/logo123.png" alt="Logo" class="logo-img">
+        </div>
+
+        <!-- Centered nav -->
+        <nav>
+            <a href="index.html" class="active">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="subscribers.html">Subscribers</a>
+            <a href="reports.html">Reports</a>
+            <a href="payments.html">Payments</a>
+            <a href="occupied.html">Occupied Slots</a>
+            <a href="solar.html">Solar Stats</a>
+        </nav>
+    </div>
+
+    <!-- Phone number outside header-container -->
+    <div class="header-right">Contact us: +387 61 234 567</div>
+</header>
+
+<div class="page-wrapper">
+    <div class="side left"></div>
+
+    <div class="main-content">
+        <!-- Hero section with side images -->
+        <div class="hero-container">
+            <div class="hero-side left"></div>
+            <div class="hero">
+                <img src="images/parking.jpg" alt="SmartPark" class="hero-img" />
+                <div class="hero-text">Be safer, park smarter. - SmartParkSarajevo™ 2026</div>
+            </div>
+            <div class="hero-side right"></div>
+        </div>
+
+        <div class="reasons">
+            <div class="reason-box">
+                Safe and Secure
+                <p class="reason-text">Our parking lots are monitored 24/7 and all transactions are encrypted, ensuring your vehicle and data are protected.</p>
+            </div>
+            <div class="reason-box">
+                Solar Panels Available
+                <p class="reason-text">We use solar energy to charge our electric car customers, reducing our environmental footprint and charging your vehicle.</p>
+            </div>
+            <div class="reason-box">
+                Reliable & Convenient
+                <p class="reason-text">Enjoy easy parking with real-time slot availability and user-friendly navigation inside our lots.</p>
+            </div>
+            <div class="reason-box">
+                Flexible Monthly Subscriptions
+                <p class="reason-text">Choose a subscription plan that fits your lifestyle, with additional features for subscribers.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="side right"></div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <!-- Social Media Left -->
+    <div class="footer-left">
+        <a href="https://www.instagram.com" target="_blank">
+            <i class="fab fa-instagram"></i><span class="social-text">Instagram: @SmartParkSa</span>
+        </a>
+        <a href="https://www.facebook.com" target="_blank">
+            <i class="fab fa-facebook-f"></i><span class="social-text">Facebook: @SmartParkSa</span>
+        </a>
+    </div>
+
+    <!-- Center Navigation Arrows -->
+    <div class="footer-center">
+        <button id="prevPage">&#8592;</button>
+        <button onclick="window.location.href='index.html'">&#8962;</button>
+        <button id="nextPage">&#8594;</button>
+    </div>
+
+    <!-- Footer Right -->
+    <div class="footer-right">
+        <span>SmartParkSarajevo &copy; 2026</span>
+    </div>
+</footer>
+
+<!-- HEADER HIGHLIGHT & FOOTER/ARROW NAV -->
+<script>
+    const pages = ["index.html","dashboard.html","subscribers.html","reports.html","payments.html","occupied.html","solar.html"];
+    let currentIndex = pages.indexOf(window.location.pathname.split("/").pop());
+
+    function updateActiveLink() {
+        const navLinks = document.querySelectorAll('header nav a');
+        const currentPage = pages[currentIndex];
+        navLinks.forEach(link => {
+            if(link.getAttribute('href') === currentPage){
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+
+    updateActiveLink();
+
+    const prevBtn = document.getElementById("prevPage");
+    const nextBtn = document.getElementById("nextPage");
+
+    if(prevBtn) prevBtn.addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    if(nextBtn) nextBtn.addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.addEventListener('keydown', e => {
+        if(e.key === "ArrowRight"){
+            currentIndex = (currentIndex + 1) % pages.length;
+            window.location.href = pages[currentIndex];
+        } else if(e.key === "ArrowLeft"){
+            currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+            window.location.href = pages[currentIndex];
+        }
+    });
+</script>
+
+</body>
+</html>

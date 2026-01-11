@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartParkSarajevo - Reports</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome Free 6 -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <style>
+        section { margin-top: 50px; }
+        table { width: 90%; margin: 20px auto; border-collapse: collapse; }
+        th, td { border: 1px solid #ccc; padding: 12px; text-align: center; }
+        th { background-color: #3498db; color: white; }
+        h2, h3 { text-align: center; margin-bottom: 10px; }
+    </style>
+</head>
+<body class="dashboard">
+
+
+<header>
+    <div class="header-container">
+
+    <!-- Left: SmartPark text + logo -->
+    <div class="header-left">
+        <div class="logo-text">SmartParkSarajevo</div>
+        <img src="images/logo123.png" alt="Logo" class="logo-img">
+    </div>
+
+    <!-- Centered navigation -->
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="subscribers.html">Subscribers</a>
+        <a href="reports.html">Reports</a>
+        <a href="payments.html">Payments</a>
+        <a href="occupied.html">Occupied Slots</a>
+        <a href="solar.html">Solar Stats</a>
+    </nav>
+
+</div>
+
+<!-- Phone number outside header-container -->
+    <div class="header-right">Contact us: +387 61 234 567</div>
+</header>
+
+
+<div class="page-wrapper">
+    <div class="side left"></div>
+
+    <div class="main-content">
+
+        <div class="hero-container">
+            <div class="hero-side left"></div>
+
+            <div class="hero">
+                <div class="hero-text">Reports Overview - SmartParkSarajevo™ 2026</div>
+            </div>
+
+            <div class="hero-side right"></div>
+        </div>
+
+        <section>
+            <h2>Parking Reports</h2>
+            <div id="reportContent">
+                <h3>Daily Report</h3>
+                <table id="dailyReport">
+                    <thead>
+                        <tr>
+                            <th>Total Cars Entered</th>
+                            <th>Total Revenue (KM)</th>
+                            <th>Total Subscribers</th>
+                            <th>Occupied Slots</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3>Weekly Report</h3>
+                <table id="weeklyReport">
+                    <thead>
+                        <tr>
+                            <th>Total Cars Entered</th>
+                            <th>Total Revenue (KM)</th>
+                            <th>Total Subscribers</th>
+                            <th>Occupied Slots</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3>Monthly Report</h3>
+                <table id="monthlyReport">
+                    <thead>
+                        <tr>
+                            <th>Total Cars Entered</th>
+                            <th>Total Revenue (KM)</th>
+                            <th>Total Subscribers</th>
+                            <th>Occupied Slots</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <button class="back-home" onclick="window.location.href='index.html'">Back to Home</button>
+        </section>
+
+    </div>
+    <div class="side right"></div>
+</div>
+
+<footer>
+    <!-- Social Media Left -->
+    <div class="footer-left">
+        <a href="https://www.instagram.com" target="_blank">
+            <i class="fab fa-instagram"></i><span class="social-text">Instagram: @SmartParkSa</span>
+        </a>
+        <a href="https://www.facebook.com" target="_blank">
+            <i class="fab fa-facebook-f"></i><span class="social-text">Facebook: @SmartParkSa</span>
+        </a>
+    </div>
+
+    <!-- Center Navigation Arrows -->
+    <div class="footer-center">
+        <button id="prevPage">&#8592;</button>
+        <button onclick="window.location.href='index.html'">&#8962;</button>
+        <button id="nextPage">&#8594;</button>
+    </div>
+
+    <!-- Footer Right -->
+    <div class="footer-right">
+        <span>SmartParkSarajevo &copy; 2026</span>
+    </div>
+</footer>
+
+
+<script>
+    if(!localStorage.getItem('parkingEvents')) localStorage.setItem('parkingEvents', JSON.stringify([]));
+
+    function generateReport(days){
+        const events = JSON.parse(localStorage.getItem('parkingEvents')) || [];
+        const subscribers = JSON.parse(localStorage.getItem('subscribers')) || [];
+        const now = Date.now();
+        const ms = days * 24 * 60 * 60 * 1000;
+
+        let filtered = events.filter(e => (now - e.timestamp) <= ms);
+
+        const totalCars = filtered.length;
+        const totalRevenue = filtered.reduce((sum, e) => sum + (Number(e.revenue)||0), 0);
+        const totalSubscribers = filtered.filter(e => e.subscriber).length;
+        const occupiedSlots = JSON.parse(localStorage.getItem('parkingSlots') || '[]')
+            .filter(s => s.occupied).length;
+
+        return {totalCars, totalRevenue, totalSubscribers, occupiedSlots};
+    }
+
+    function displayReport(tableId, days){
+        const tbody = document.getElementById(tableId).getElementsByTagName('tbody')[0];
+        tbody.innerHTML = '';
+        const report = generateReport(days);
+        const row = tbody.insertRow();
+        row.insertCell(0).innerText = report.totalCars;
+        row.insertCell(1).innerText = report.totalRevenue;
+        row.insertCell(2).innerText = report.totalSubscribers;
+        row.insertCell(3).innerText = report.occupiedSlots;
+    }
+
+    function updateReports(){
+        displayReport('dailyReport', 1);
+        displayReport('weeklyReport', 7);
+        displayReport('monthlyReport', 30);
+    }
+
+    updateReports();
+    setInterval(updateReports, 1000);
+
+    // Footer + Header navigation
+    const pages = ["index.html","dashboard.html","subscribers.html","reports.html","payments.html","occupied.html","solar.html"];
+    let currentIndex = pages.indexOf(window.location.pathname.split("/").pop());
+
+    function updateActiveLink() {
+        const navLinks = document.querySelectorAll('header nav a');
+        const currentPage = window.location.pathname.split("/").pop();
+        navLinks.forEach(link => {
+            if(link.getAttribute('href') === currentPage){
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+    updateActiveLink(); // call on page load
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % pages.length;
+        window.location.href = pages[currentIndex];
+    });
+
+    document.addEventListener('keydown', e => {
+        if(e.key === "ArrowRight"){
+            currentIndex = (currentIndex + 1) % pages.length;
+            window.location.href = pages[currentIndex];
+        } else if(e.key === "ArrowLeft"){
+            currentIndex = (currentIndex - 1 + pages.length) % pages.length;
+            window.location.href = pages[currentIndex];
+        }
+    });
+</script>
+
+</body>
+</html>
